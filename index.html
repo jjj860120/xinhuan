@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>心緩 · 每日情緒恢復</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400&family=Noto+Sans+TC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* 莫蘭迪深藍 */
+  --bg:        #263545;
+  --surface:   #2D3D4F;
+  --surface2:  #35475B;
+  --border:    #45586B;
+  --border2:   #5C7083;
+  --text:      #E4E8E7;
+  --text2:     #B4C1C5;
+  --text3:     #87989F;
+  --text4:     #66777E;
+  /* 主色調（柔和綠松石）*/
+  --teal:      #3D9E88;
+  --teal-dim:  #0A2828;
+  --teal-border:#287060;
+  --teal-light: #85D0BE;
+  /* 溫暖琥珀（第二回應） */
+  --amber:      #D4A870;
+  --amber-dim:  #1A1408;
+  --amber-border:#8A6028;
+  --amber-light: #E8CC9A;
+  --gold:       #C8A45D;
+  --gold-light: #E7D09A;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  font-family: 'Noto Sans TC', sans-serif;
+  color: var(--text);
+  overscroll-behavior: none;
+}
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.screen {
+  display: none;
+  flex-direction: column;
+  flex: 1;
+  padding: 0 24px 40px;
+  animation: fadeUp .35s ease both;
+}
+.screen.active { display: flex; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Audio toggle ── */
+.audio-btn {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 99;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text3);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .2s;
+}
+.audio-btn.on { border-color: var(--teal-border); color: var(--teal-light); background: var(--teal-dim); }
+
+.volume-wrap {
+  position: fixed;
+  top: 64px;
+  right: 10px;
+  z-index: 98;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease;
+}
+.volume-wrap.visible { opacity: 1; pointer-events: all; }
+.volume-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 72px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border);
+  outline: none;
+  cursor: pointer;
+}
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--teal-light);
+  cursor: pointer;
+}
+.volume-slider::-moz-range-thumb {
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: var(--teal-light);
+  border: none;
+  cursor: pointer;
+}
+
+/* ──────── Welcome ──────── */
+.welcome {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.welcome-moon {
+  font-size: 52px;
+  margin-bottom: 28px;
+  animation: breathe 5s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,100% { transform: scale(1); opacity: 1; }
+  50%      { transform: scale(1.08); opacity: .82; }
+}
+
+.welcome-logo {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 34px;
+  font-weight: 300;
+  letter-spacing: .18em;
+  margin-bottom: 14px;
+}
+
+.welcome-tagline {
+  font-size: 14px;
+  color: var(--text2);
+  letter-spacing: .08em;
+  line-height: 2;
+  margin-bottom: 52px;
+}
+
+.welcome-subline {
+  font-size: 11px;
+  color: var(--text4);
+  letter-spacing: .1em;
+  line-height: 1.9;
+  margin-top: -36px;
+  margin-bottom: 48px;
+}
+
+.welcome-dots {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 52px;
+  opacity: .3;
+}
+.dot { width: 4px; height: 4px; border-radius: 50%; background: var(--text3); }
+
+.btn-primary {
+  padding: 16px 56px;
+  background: var(--teal);
+  border: none;
+  border-radius: 99px;
+  color: #fff;
+  font-size: 15px;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  letter-spacing: .12em;
+  transition: opacity .2s, transform .1s;
+}
+.btn-primary:active { transform: scale(.97); opacity: .85; }
+
+/* ──────── Ask ──────── */
+.ask { padding-top: 52px; }
+
+.ask-header { margin-bottom: 28px; }
+
+.ask-q {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1.75;
+  margin-bottom: 8px;
+}
+
+.ask-sub {
+  font-size: 12px;
+  color: var(--text3);
+  letter-spacing: .08em;
+  line-height: 1.8;
+}
+
+.quick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.qtag {
+  padding: 7px 16px;
+  border-radius: 99px;
+  border: 0.5px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  font-size: 12px;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  transition: all .2s;
+  letter-spacing: .04em;
+}
+.qtag:hover, .qtag.sel {
+  background: var(--teal-dim);
+  border-color: var(--teal-border);
+  color: var(--teal-light);
+}
+
+textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  font-size: 14px;
+  font-family: 'Noto Sans TC', sans-serif;
+  color: var(--text);
+  resize: none;
+  min-height: 110px;
+  outline: none;
+  transition: border-color .2s;
+  line-height: 1.8;
+  display: block;
+  margin-bottom: 12px;
+}
+textarea:focus { border-color: var(--border2); }
+textarea::placeholder { color: var(--text4); }
+
+.btn-send {
+  width: 100%;
+  padding: 14px;
+  background: var(--teal);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  letter-spacing: .08em;
+  transition: opacity .2s, transform .1s;
+}
+.btn-send:active { transform: scale(.98); opacity: .85; }
+
+/* ──────── Response ──────── */
+.resp { padding-top: 42px; overflow-y: auto; }
+
+/* user bubble */
+.turn-label {
+  font-size: 13px;
+  color: var(--text3);
+  letter-spacing: .12em;
+  margin-bottom: 8px;
+}
+
+.user-bubble {
+  background: var(--surface2);
+  border-radius: 12px 12px 4px 12px;
+  padding: 18px 22px;
+  font-size: 18px;
+  color: var(--text);
+  line-height: 1.85;
+  border: 0.5px solid var(--border);
+  margin-bottom: 18px;
+}
+
+/* app response bubble */
+.app-bubble-wrap { margin-bottom: 18px; }
+
+.app-label {
+  font-size: 13px;
+  color: var(--teal-light);
+  letter-spacing: .12em;
+  opacity: .75;
+  margin-bottom: 8px;
+}
+
+.app-bubble {
+  background: var(--teal-dim);
+  border: 0.5px solid var(--teal-border);
+  border-radius: 4px 12px 12px 12px;
+  padding: 22px 24px;
+  font-size: 20px;
+  color: var(--teal-light);
+  line-height: 1.9;
+}
+
+/* quote section */
+.quote-section { margin-bottom: 20px; }
+
+.quote-intro {
+  font-size: 14px;
+  color: var(--gold);
+  letter-spacing: .06em;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.quote-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 20px;
+  padding: 22px 20px;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity .55s ease, transform .55s ease;
+}
+
+.quote-section.show-card .quote-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.card-label {
+  font-size: 10px;
+  letter-spacing: .14em;
+  color: var(--text3);
+  margin-bottom: 16px;
+}
+
+.q-original {
+  font-size: 13px;
+  color: var(--gold);
+  font-style: italic;
+  line-height: 1.8;
+  margin-bottom: 10px;
+  padding-bottom: 12px;
+  border-bottom: 0.5px solid var(--border);
+}
+
+.q-zh {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 21px;
+  font-weight: 300;
+  line-height: 1.9;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.q-source {
+  font-size: 12px;
+  color: var(--text2);
+  letter-spacing: .06em;
+  margin-bottom: 14px;
+}
+
+.copy-row { display: flex; justify-content: flex-end; }
+.btn-copy {
+  background: transparent;
+  border: none;
+  color: var(--gold);
+  font-size: 12px;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  letter-spacing: .06em;
+  padding: 4px 0;
+  transition: color .2s;
+}
+.btn-copy:hover { color: var(--text2); }
+
+/* continue area */
+.continue-panel {
+  margin-bottom: 16px;
+}
+
+.continue-label-top {
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: .08em;
+  text-align: left;
+  margin-bottom: 10px;
+}
+
+.continue-input {
+  min-height: 80px !important;
+  font-size: 13px !important;
+}
+
+.continue-btns { display: flex; gap: 8px; margin-bottom: 16px; }
+
+.btn-continue {
+  flex: 1; padding: 12px;
+  background: var(--teal);
+  border: none; border-radius: 10px;
+  color: #fff; font-size: 13px;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer; letter-spacing: .06em;
+  transition: opacity .2s;
+}
+.btn-continue:active { opacity: .8; }
+
+.btn-next-page {
+  flex: 1; padding: 12px;
+  background: transparent;
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text3); font-size: 13px;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer; letter-spacing: .06em;
+  transition: all .2s;
+}
+.btn-next-page:hover { color: var(--text2); border-color: var(--border2); }
+
+.btn-secondary {
+  width: 100%;
+  padding: 13px;
+  background: transparent;
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  color: var(--text2);
+  font-size: 13px;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  letter-spacing: .08em;
+  transition: all .2s;
+}
+.btn-secondary:hover { color: var(--text); border-color: var(--border2); }
+
+/* second response */
+.second-response {
+  display: none;
+  animation: fadeIn .5s ease both;
+  margin-bottom: 16px;
+}
+
+#secondResponse {
+  display: none;
+}
+
+.action-card {
+  background: rgba(30, 20, 0, .88);
+  border: 0.5px solid rgba(200, 164, 93, .7);
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.action-label {
+  font-size: 10px;
+  letter-spacing: .14em;
+  color: var(--amber);
+  opacity: .85;
+  margin-bottom: 12px;
+}
+
+.action-user {
+  font-size: 12px;
+  color: var(--amber);
+  opacity: .85;
+  line-height: 1.8;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 0.5px solid rgba(212,168,112,.25);
+}
+
+.action-text {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.9;
+  margin-bottom: 12px;
+  white-space: pre-line;
+}
+
+.action-close {
+  font-size: 12px;
+  color: var(--gold);
+  opacity: .72;
+}
+
+.footer-note {
+  text-align: center;
+  font-size: 11px;
+  color: var(--text4);
+  letter-spacing: .06em;
+  padding-top: 4px;
+}
+
+/* ── Dialogue entrance animation ── */
+.resp {
+  transition: padding-top 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.resp.focus-mode { padding-top: 26vh; }
+.resp.quote-mode { padding-top: 42px; }
+
+#userTurn, .app-bubble-wrap {
+  opacity: 0;
+  transform: translateY(16px);
+  max-height: 360px;
+  overflow: hidden;
+  transition:
+    opacity 0.5s ease,
+    transform 0.5s ease,
+    max-height 0.85s cubic-bezier(0.4, 0, 0.2, 1),
+    margin-bottom 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#userTurn.in, .app-bubble-wrap.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+.resp.quote-mode #userTurn,
+.resp.quote-mode .app-bubble-wrap {
+  opacity: 0;
+  transform: translateY(-120px);
+  max-height: 0;
+  margin-bottom: 0;
+  pointer-events: none;
+}
+
+.blur-target {
+  opacity: 0;
+  filter: blur(10px);
+  transition: opacity 0.65s ease, filter 0.65s ease;
+  pointer-events: none;
+}
+.blur-target.in {
+  opacity: 1;
+  filter: blur(0);
+  pointer-events: all;
+}
+
+.later-target {
+  opacity: 0;
+  filter: blur(10px);
+  transition: opacity 0.65s ease, filter 0.65s ease;
+  pointer-events: none;
+}
+.later-target.in {
+  opacity: 1;
+  filter: blur(0);
+  pointer-events: all;
+}
+
+/* ──────── Yoga ──────── */
+.yoga { padding-top: 40px; }
+
+.yoga-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.btn-back {
+  background: transparent;
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  color: var(--text3);
+  font-size: 12px;
+  font-family: 'Noto Sans TC', sans-serif;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.btn-back:hover { color: var(--text); border-color: var(--border2); }
+
+.yoga-title {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: .08em;
+  color: var(--text);
+}
+
+.yoga-progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  justify-content: center;
+}
+
+.progress-dot {
+  width: 28px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border);
+  transition: background .3s;
+}
+.progress-dot.done { background: var(--teal); }
+.progress-dot.active { background: var(--teal-light); }
+
+.pose-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 18px;
+  padding: 18px 16px 24px;
+  text-align: center;
+  margin-bottom: 20px;
+  animation: fadeIn .4s ease both;
+}
+
+.pose-placeholder {
+  width: 100%;
+  min-height: 168px;
+  margin-bottom: 20px;
+  background: #F6F3ED;
+  border: 0.5px solid rgba(255,255,255,.35);
+  border-radius: 12px;
+  padding: 24px 20px;
+  color: #82786E;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.pose-placeholder-mark {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid #D8C6A4;
+  color: #C8A45D;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Serif TC', serif;
+  font-size: 24px;
+}
+
+.pose-placeholder-text {
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+  color: #756D66;
+}
+
+.pose-name {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: .1em;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+.pose-duration {
+  font-size: 11px;
+  color: var(--teal);
+  letter-spacing: .1em;
+  margin-bottom: 16px;
+}
+
+.pose-instruction {
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.9;
+  text-align: left;
+}
+
+.timer-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.timer-num {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 52px;
+  font-weight: 300;
+  color: var(--teal-light);
+  line-height: 1;
+  margin-bottom: 4px;
+  letter-spacing: .05em;
+}
+
+.timer-sub {
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: .14em;
+}
+
+.btn-yoga-next {
+  width: 100%;
+  padding: 14px;
+  background: var(--teal);
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 14px;
+  font-family: 'Noto Sans TC', sans-serif;
+  cursor: pointer;
+  letter-spacing: .1em;
+  transition: opacity .2s, transform .1s;
+  margin-bottom: 10px;
+}
+.btn-yoga-next:active { transform: scale(.98); opacity: .85; }
+
+.yoga-done-note {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text3);
+  letter-spacing: .08em;
+  line-height: 1.8;
+}
+
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(13, 22, 34, .80);
+  backdrop-filter: blur(12px);
+  animation: fadeIn .4s ease both;
+}
+
+.celebration-card {
+  width: min(100%, 360px);
+  background: rgba(30, 20, 0, .92);
+  border: 0.5px solid rgba(200, 164, 93, .7);
+  border-radius: 20px;
+  padding: 24px 22px 20px;
+  box-shadow: 0 28px 80px rgba(0,0,0,.45);
+  animation: slideUp .45s cubic-bezier(0.4,0,0.2,1) both;
+}
+
+@keyframes slideUp {
+  from { opacity:0; transform: translateY(22px); }
+  to   { opacity:1; transform: translateY(0); }
+}
+
+.celebration-label {
+  font-size: 10px;
+  letter-spacing: .14em;
+  color: var(--amber);
+  opacity: .85;
+  margin-bottom: 16px;
+}
+
+.celebration-mark {
+  font-size: 30px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.celebration-title {
+  font-family: 'Noto Serif TC', serif;
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: .06em;
+  color: var(--text);
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+
+.celebration-text {
+  font-size: 13px;
+  line-height: 2;
+  color: var(--text2);
+  margin-bottom: 22px;
+  white-space: pre-line;
+}
+
+.celebration-sub {
+  font-size: 12px;
+  color: var(--amber);
+  opacity: .72;
+  margin-bottom: 22px;
+  letter-spacing: .04em;
+}
+
+.celebration-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 12px;
+  background: var(--teal);
+  color: #fff;
+  font-size: 14px;
+  font-family: 'Noto Sans TC', sans-serif;
+  letter-spacing: .1em;
+  cursor: pointer;
+  transition: opacity .2s;
+}
+.celebration-btn:active { opacity: .8; }
+</style>
+</head>
+<body>
+
+<button class="audio-btn" id="audioBtn" onclick="toggleAudio()" title="放鬆聲音">♩</button>
+<div class="volume-wrap" id="volumeWrap">
+  <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="35" oninput="setVolume(this.value)">
+</div>
+
+<div class="app">
+
+  <!-- ① Welcome -->
+  <div class="screen welcome active" id="s-welcome">
+    <div class="welcome-moon">🌙</div>
+    <div class="welcome-logo">心緩</div>
+    <div class="welcome-tagline">壞情緒來的時候<br>你會想起的地方</div>
+    <div class="welcome-subline">不用整理好自己，也可以先被接住</div>
+    <div class="welcome-dots">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <button class="btn-primary" onclick="go('s-ask')">開　始</button>
+  </div>
+
+  <!-- ② Ask -->
+  <div class="screen ask" id="s-ask">
+    <div class="ask-header">
+      <div class="ask-q">最近有什麼<br>讓你感到疲憊的事嗎？</div>
+      <div class="ask-sub">工作、生活、感情⋯⋯ 都可以說</div>
+    </div>
+
+    <div class="quick-tags">
+      <button class="qtag" onclick="selectTag(this,'工作壓力很大，感覺撐不住')">工作壓力</button>
+      <button class="qtag" onclick="selectTag(this,'老闆聽不懂我，雞同鴨講好累')">和主管溝通</button>
+      <button class="qtag" onclick="selectTag(this,'最近睡眠不好，很疲倦')">睡眠不好</button>
+      <button class="qtag" onclick="selectTag(this,'感情不太順，心裡很亂')">感情困擾</button>
+      <button class="qtag" onclick="selectTag(this,'對未來感到迷茫，不知道方向')">迷茫焦慮</button>
+      <button class="qtag" onclick="selectTag(this,'身體和心都很累，什麼都不想做')">身心疲憊</button>
+      <button class="qtag" onclick="selectTag(this,'覺得自己不夠好，一直在懷疑自己')">自我懷疑</button>
+      <button class="qtag" onclick="selectTag(this,'說不清楚，就是心情不太好')">說不出來</button>
+    </div>
+
+    <textarea id="userInput" placeholder="或者直接打出來也可以⋯⋯"></textarea>
+    <button class="btn-send" onclick="submit()">送出</button>
+  </div>
+
+  <!-- ③ Response -->
+  <div class="screen resp" id="s-response">
+
+    <!-- 用戶說的 -->
+    <div id="userTurn">
+      <div class="turn-label">你說的是</div>
+      <div class="user-bubble" id="userEcho"></div>
+    </div>
+
+    <!-- 心緩的回應（後出現） -->
+    <div class="app-bubble-wrap">
+      <div class="app-label">心緩</div>
+      <div class="app-bubble" id="appResponse"></div>
+    </div>
+
+    <!-- 金句（後出現） -->
+    <div class="quote-section blur-target">
+      <div class="quote-intro">這邊找了一個適合送給你的一段話</div>
+      <div class="quote-card">
+        <div class="q-original" id="qOriginal"></div>
+        <div class="q-zh" id="qZh"></div>
+        <div class="q-source" id="qSource"></div>
+        <div class="copy-row">
+          <button class="btn-copy" onclick="copyQuote()">複製這句話</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第二段回應 -->
+    <div id="secondResponse" class="blur-target" style="margin-bottom:16px">
+      <div class="action-card">
+        <div class="action-label">心緩再陪你做一件小事</div>
+        <div class="action-user" id="continueEcho"></div>
+        <div class="action-text" id="actionText"></div>
+        <div class="action-close" id="actionClose"></div>
+      </div>
+    </div>
+
+    <div class="continue-btns later-target">
+      <button class="btn-next-page" onclick="go('s-yoga')">下一頁 →</button>
+    </div>
+
+    <div class="footer-note later-target">心緩 · 陪你慢慢恢復</div>
+  </div>
+
+  <!-- ④ Yoga -->
+  <div class="screen yoga" id="s-yoga">
+    <div class="yoga-header">
+      <button class="btn-back" onclick="go('s-response')">← 返回</button>
+      <div class="yoga-title">5 分鐘，讓身體也放鬆</div>
+    </div>
+
+    <div class="yoga-progress" id="yogaProgress"></div>
+
+    <div class="pose-card" id="poseCard">
+      <div class="pose-placeholder">
+        <div class="pose-placeholder-mark">圖</div>
+        <div class="pose-placeholder-text">動作圖片先預留<br>之後可換成正式瑜伽人物圖</div>
+      </div>
+      <div class="pose-name" id="poseName"></div>
+      <div class="pose-duration" id="poseDuration"></div>
+      <div class="pose-instruction" id="poseInstruction"></div>
+    </div>
+
+    <div class="timer-ring">
+      <div class="timer-num" id="timerNum">60</div>
+      <div class="timer-sub">秒</div>
+    </div>
+
+    <button class="btn-yoga-next" id="yogaNextBtn" onclick="nextPose()">下一個動作 →</button>
+    <div class="yoga-done-note" id="yogaDoneNote" style="display:none">
+      做完了 🌙<br>讓身體的感受慢慢沉澱吧
+    </div>
+  </div>
+
+</div>
+
+<div class="celebration" id="celebration">
+  <div class="celebration-card">
+    <div class="celebration-label">心緩陪你完成了</div>
+    <div class="celebration-mark">🌿</div>
+    <div class="celebration-title">五分鐘，你給了自己</div>
+    <div class="celebration-text">剛剛那幾分鐘，你沒有逃開自己。
+你停下來、呼吸、照顧了身體。
+這很小，也很珍貴。</div>
+    <div class="celebration-sub">世界可以等，你先好好的。</div>
+    <button class="celebration-btn" onclick="closeCelebration()">收下這份平靜</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════
+   AUDIO（軟雨聲 + 蟲鳴 + 輕鳥鳴）
+═══════════════════════════════ */
+let audioCtx = null, masterGain = null, birdTimer = null, audioOn = false;
+
+function buildSounds(ctx) {
+  const sr = ctx.sampleRate;
+
+  masterGain = ctx.createGain();
+  masterGain.gain.value = 0;
+  masterGain.connect(ctx.destination);
+
+  // ── 雨聲：帶通噪音，溫柔雨滴感 ──
+  const rainBuf = ctx.createBuffer(2, sr * 5, sr);
+  for (let c = 0; c < 2; c++) {
+    const d = rainBuf.getChannelData(c);
+    for (let i = 0; i < d.length; i++) {
+      d[i] = (Math.random() * 2 - 1) * 0.12;
+    }
+  }
+  const rainSrc = ctx.createBufferSource();
+  rainSrc.buffer = rainBuf; rainSrc.loop = true;
+
+  const hpf = ctx.createBiquadFilter();
+  hpf.type = 'highpass'; hpf.frequency.value = 200; hpf.Q.value = 0.5;
+  const lpf = ctx.createBiquadFilter();
+  lpf.type = 'lowpass'; lpf.frequency.value = 800; lpf.Q.value = 0.6;
+  const rainGain = ctx.createGain();
+  rainGain.gain.value = 0.7;
+
+  rainSrc.connect(hpf); hpf.connect(lpf); lpf.connect(rainGain);
+  rainGain.connect(masterGain);
+  rainSrc.start();
+
+  // ── 蟲鳴：帶通噪音 × 顫音 LFO ──
+  const cBuf = ctx.createBuffer(1, sr * 4, sr);
+  const cd = cBuf.getChannelData(0);
+  for (let i = 0; i < cd.length; i++) cd[i] = Math.random() * 2 - 1;
+
+  const cricSrc = ctx.createBufferSource();
+  cricSrc.buffer = cBuf; cricSrc.loop = true;
+
+  const bpf1 = ctx.createBiquadFilter();
+  bpf1.type = 'bandpass'; bpf1.frequency.value = 4200; bpf1.Q.value = 18;
+  const bpf2 = ctx.createBiquadFilter();
+  bpf2.type = 'bandpass'; bpf2.frequency.value = 5600; bpf2.Q.value = 14;
+
+  // 快速顫音模擬蟲鳴節奏
+  const tremoloGain = ctx.createGain();
+  tremoloGain.gain.value = 0.5;
+  const lfo = ctx.createOscillator();
+  lfo.type = 'sine'; lfo.frequency.value = 15;
+  const lfoDepth = ctx.createGain();
+  lfoDepth.gain.value = 0.48;
+  lfo.connect(lfoDepth); lfoDepth.connect(tremoloGain.gain);
+  lfo.start();
+
+  const cricGain = ctx.createGain();
+  cricGain.gain.value = 0.18;
+
+  // 混合兩個帶通頻段
+  cricSrc.connect(bpf1); bpf1.connect(tremoloGain);
+  cricSrc.connect(bpf2); bpf2.connect(tremoloGain);
+  tremoloGain.connect(cricGain);
+  cricGain.connect(masterGain);
+  cricSrc.start();
+}
+
+function scheduleBirdChirp() {
+  if (!audioOn || !audioCtx || !masterGain) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const env = audioCtx.createGain();
+  const f0 = 1800 + Math.random() * 700;
+  const f1 = f0 + 300 + Math.random() * 500;
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(f0, now);
+  osc.frequency.exponentialRampToValueAtTime(f1, now + 0.10);
+  osc.frequency.exponentialRampToValueAtTime(f0 * 0.78, now + 0.26);
+  env.gain.setValueAtTime(0.0001, now);
+  env.gain.exponentialRampToValueAtTime(0.014, now + 0.06);
+  env.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+  osc.connect(env); env.connect(masterGain);
+  osc.start(now); osc.stop(now + 0.32);
+  birdTimer = setTimeout(scheduleBirdChirp, 4000 + Math.random() * 6000);
+}
+
+function setVolume(v) {
+  if (!masterGain || !audioCtx) return;
+  masterGain.gain.setTargetAtTime(v / 100 * 0.22, audioCtx.currentTime, 0.15);
+}
+
+function toggleAudio() {
+  const btn     = document.getElementById('audioBtn');
+  const volWrap = document.getElementById('volumeWrap');
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    buildSounds(audioCtx);
+  }
+  if (audioOn) {
+    masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.9);
+    clearTimeout(birdTimer);
+    btn.classList.remove('on');
+    volWrap.classList.remove('visible');
+    audioOn = false;
+  } else {
+    const v = parseInt(document.getElementById('volumeSlider').value);
+    masterGain.gain.setTargetAtTime(v / 100 * 0.22, audioCtx.currentTime, 1.4);
+    btn.classList.add('on');
+    volWrap.classList.add('visible');
+    audioOn = true;
+    scheduleBirdChirp();
+  }
+}
+
+/* ═══════════════════════════════
+   EMPATHY（情境對應回應）
+═══════════════════════════════ */
+const SPECIFIC = [
+  { t:/老闆|主管|上司/, t2:/聽不懂|不懂|溝通|雞同鴨講|說不通/,
+    r:"說了，對方沒聽進去——\n那種「白費力氣」的感覺，比工作本身更累。你已經很努力了。" },
+  { t:/雞同鴨講|說不通|溝通不了|講不清/,
+    r:"盡力說清楚了，卻還是沒有被理解。\n這種孤立感，比疲憊更難受。" },
+  { t:/加班|又加班|加到/, r:"又一個晚回家的夜晚。\n你的時間和精力都是有限的，這樣消耗下去是真的很累。" },
+  { t:/開會|會議|一直開/, r:"一個接一個的會，什麼都沒做到，時間就過去了。\n這種虛耗感，是很真實的疲倦。" },
+  { t:/睡不著|失眠|睡不好/, r:"躺著，腦子卻停不下來——\n那種想睡卻睡不著的感覺，比熬夜更折磨人。" },
+  { t:/分手|前任|分開了/, r:"這種失去的感覺不好受，不用假裝沒事。\n先讓自己感受一下，這是正常的。" },
+  { t:/喜歡他|暗戀|說不出口/, r:"喜歡一個人卻說不出口，\n那種悶在心裡的感覺，真的很重。" },
+  { t:/不夠好|不配|沒用|廢|失敗/, r:"你對自己說的這些話，\n比任何人對你說的都要嚴厲。你值得被溫柔對待。" },
+  { t:/什麼都不想做|不想動|提不起勁/, r:"什麼都提不起勁的時候，\n不是你懶，是你的能量真的快見底了。" },
+  { t:/好累|太累|很累|撐不住/, r:"你已經撐了很久了。\n這份累是真實的，不需要假裝沒感覺。" },
+  { t:/迷茫|不知道方向|找不到/, r:"迷茫是因為你開始問更大的問題了。\n這本身就需要很大的勇氣。" },
+  { t:/焦慮|一直擔心|怕/, r:"腦子裡的擔心，比現實裡的問題還要多。\n現在，可以先把這一分鐘過完就好。" },
+];
+
+const CAT_EMPATHY = {
+  work:      "那份每天撐著的感覺，藏在工作的背後。\n你已經很努力了，今天可以先停下來。",
+  sleep:     "睡不好的夜晚，身體和心都在說它需要被照顧了。\n不用硬撐，先讓自己躺著就好。",
+  love:      "感情的事最耗心力，不管是哪種狀況，\n你的感受都是真實的，不需要合理化。",
+  lost:      "迷茫是因為你開始問更大的問題了。\n不用現在就找到答案，先讓自己喘口氣。",
+  tired:     "這種累，不只是身體的，是心的累。\n你需要被好好照顧，包括被你自己。",
+  selfdoubt: "你對自己說的那些話，\n比任何人對你說的都要嚴厲。先停下來，對自己好一點。",
+  default:   "說不清楚的煩，有時候是最重的那種。\n不用解釋清楚，你的感受就是真實的。",
+};
+
+function getEmpathy(text, cat) {
+  for (const p of SPECIFIC) {
+    const m1 = p.t.test(text);
+    const m2 = !p.t2 || p.t2.test(text);
+    if (m1 && m2) return p.r;
+  }
+  return CAT_EMPATHY[cat] || CAT_EMPATHY.default;
+}
+
+/* ═══════════════════════════════
+   QUOTES
+═══════════════════════════════ */
+const QUOTES = {
+  work:[
+    {o:"We suffer more in imagination than in reality.",zh:"我們在想像中承受的苦，遠比現實中更多。",s:"塞涅卡 Seneca"},
+    {o:"You have power over your mind, not outside events.",zh:"你能掌控的是自己的心，而非外在事件。",s:"馬可·奧里略 Marcus Aurelius"},
+    {o:"Almost everything will work again if you unplug it for a few minutes, including you.",zh:"幾乎所有東西，只要拔插頭休息幾分鐘就能重新運作——包括你自己。",s:"安·拉莫特 Anne Lamott"},
+    {o:"Beware the barrenness of a busy life.",zh:"要小心，忙碌的生活可能只是一種空虛。",s:"蘇格拉底 Socrates"},
+    {o:"The price of anything is the amount of life you exchange for it.",zh:"任何事物的代價，是你用多少生命去換取。",s:"梭羅 Henry David Thoreau"},
+    {o:"Rest is not idleness.",zh:"休息不是懶惰。",s:"約翰·盧伯克 John Lubbock"},
+  ],
+  sleep:[
+    {o:"Sleep is the best meditation.",zh:"睡眠是最好的冥想。",s:"達賴喇嘛 Dalai Lama"},
+    {o:"He that can take rest is greater than he that can take cities.",zh:"能好好休息的人，比能攻下城池的人更偉大。",s:"班傑明·富蘭克林 Benjamin Franklin"},
+    {o:"The best bridge between despair and hope is a good night's sleep.",zh:"連接絕望與希望最好的橋，是一夜好眠。",s:"E. Joseph Cossman"},
+    {o:"True happiness is to enjoy the present, without anxious dependence upon the future.",zh:"真正的幸福是享受當下，不帶對未來的焦慮依賴。",s:"塞涅卡 Seneca"},
+    {o:"Begin at once to live, and count each separate day as a separate life.",zh:"立刻開始生活，把每一天都當作獨立的一生。",s:"塞涅卡 Seneca"},
+  ],
+  love:[
+    {o:"The wound is the place where the Light enters you.",zh:"傷口，是光照進你的地方。",s:"魯米 Rumi"},
+    {o:"To be yourself in a world that is constantly trying to make you something else is the greatest accomplishment.",zh:"在一個不斷試圖改變你的世界中做自己，是最偉大的成就。",s:"愛默生 Ralph Waldo Emerson"},
+    {o:"We accept the love we think we deserve.",zh:"我們接受自己以為值得擁有的愛。",s:"史蒂芬·卻伯斯基《壁花男孩》"},
+    {o:"The most important thing is to learn to give out love, and to let it come in.",zh:"最重要的事，是學會給予愛，也讓愛進來。",s:"莫里·史瓦茲《最後14堂星期二的課》"},
+    {o:"The soul that sees beauty may sometimes walk alone.",zh:"能看見美的靈魂，有時需要獨自前行。",s:"歌德 Goethe"},
+  ],
+  lost:[
+    {o:"You don't have to see the whole staircase, just take the first step.",zh:"你不需要看見整段樓梯，只要踏出第一步就好。",s:"馬丁·路德·金 Martin Luther King Jr."},
+    {o:"Not all those who wander are lost.",zh:"並非所有漫遊的人都迷失了方向。",s:"托爾金 J.R.R. Tolkien《魔戒》"},
+    {o:"Be patient toward all that is unsolved in your heart.",zh:"對心中所有尚未解決的問題，保持耐心。",s:"里爾克 Rilke《給一個年輕詩人的信》"},
+    {o:"Life is not about finding yourself. Life is about creating yourself.",zh:"人生不是找到自己，而是創造自己。",s:"蕭伯納 George Bernard Shaw"},
+    {o:"In the middle of difficulty lies opportunity.",zh:"困境之中，藏著機會。",s:"愛因斯坦 Albert Einstein"},
+  ],
+  tired:[
+    {o:"It does not matter how slowly you go as long as you do not stop.",zh:"走得多慢都沒關係，只要不停下腳步。",s:"孔子 Confucius"},
+    {o:"You can't pour from an empty cup. Take care of yourself first.",zh:"空杯子倒不出水。先照顧好自己。",s:"常見智慧語"},
+    {o:"Caring for myself is not self-indulgence, it is self-preservation.",zh:"照顧自己不是縱容，而是保存自己。",s:"奧德里·洛德 Audre Lorde"},
+    {o:"In three words I can sum up everything I've learned about life: it goes on.",zh:"用三個字可以概括我對人生的所有領悟：它繼續。",s:"羅伯特·弗羅斯特 Robert Frost"},
+    {o:"The greatest glory in living lies not in never falling, but in rising every time we fall.",zh:"最偉大的榮耀，不在於從不跌倒，而在於每次跌倒後都能重新站起。",s:"曼德拉 Nelson Mandela"},
+  ],
+  selfdoubt:[
+    {o:"Talk to yourself like you would to someone you love.",zh:"用對待你所愛的人的方式，來對待自己。",s:"布芮尼·布朗 Brené Brown"},
+    {o:"You yourself, as much as anybody in the entire universe, deserve your love and affection.",zh:"在整個宇宙中，你和任何人一樣，值得擁有愛與關懷。",s:"佛陀 Buddha"},
+    {o:"Comparison is the thief of joy.",zh:"比較，是快樂的小偷。",s:"羅斯福 Theodore Roosevelt"},
+    {o:"Imperfection is not our personal problem — it is a fundamental part of our shared humanity.",zh:"不完美不是你個人的問題，而是我們共同人性的一部分。",s:"布芮尼·布朗 Brené Brown"},
+    {o:"Courage is not the absence of fear, but the judgment that something else is more important.",zh:"勇氣不是沒有恐懼，而是判斷有比恐懼更重要的事。",s:"安布羅斯·雷德穆恩 Ambrose Redmoon"},
+  ],
+  default:[
+    {o:"What upsets people is not things themselves, but their judgments about these things.",zh:"讓人心煩的不是事情本身，而是人們對事情的評判。",s:"愛比克泰德 Epictetus"},
+    {o:"In the depth of winter, I finally learned that within me there lay an invincible summer.",zh:"在最深的冬天裡，我終於知道，在我內心深處有一個無敵的夏天。",s:"卡繆 Albert Camus"},
+    {o:"Nothing in the affairs of men is worthy of great anxiety.",zh:"人世間沒有任何事情值得過度焦慮。",s:"柏拉圖 Plato"},
+    {o:"This too shall pass.",zh:"這也會過去的。",s:"波斯古諺語"},
+    {o:"Today I escaped anxiety. Or no, I discarded it, because it was within me.",zh:"今天我逃離了焦慮。不，應該說我拋棄了它，因為它在我內心裡。",s:"馬可·奧里略 Marcus Aurelius"},
+  ],
+};
+
+/* ═══════════════════════════════
+   FOLLOWUPS（小動作）
+═══════════════════════════════ */
+const FOLLOWUPS = {
+  work:[
+    {a:"🫧 倒一杯溫水，慢慢喝。不用做任何事，就只是讓身體感受一點溫熱。",c:"今天已經很夠了。"},
+    {a:"🪑 找個角落坐下，閉上眼睛 30 秒，感受椅子支撐你的重量。",c:"不需要一次解決所有事。"},
+  ],
+  sleep:[
+    {a:"🌙 把手機放遠一點。深呼吸：吸4秒，吐6秒，做三次。",c:"今晚，讓自己躺著就好。"},
+    {a:"🛌 閉上眼睛，從腳趾開始，感受身體每個部位慢慢放鬆。",c:"身體比你想像中更知道怎麼休息。"},
+  ],
+  love:[
+    {a:"✍️ 對自己說一句話：「我值得被好好對待。」先說出來，不管信不信。",c:"你的感受是真實的。"},
+    {a:"🫖 泡一杯你喜歡的飲料，就只是享受這一刻。",c:"照顧好自己，是現在能做的最重要的事。"},
+  ],
+  lost:[
+    {a:"📝 拿紙，寫下今天一件你確定的事。哪怕只是「我今天呼吸了」。",c:"混亂中總有一些穩定的東西。"},
+    {a:"👣 今天只需要想一件事：明天最小的一步是什麼？",c:"不需要看見全部，只需要下一步。"},
+  ],
+  tired:[
+    {a:"⏱️ 設個5分鐘計時器，躺下來，什麼都不做。就5分鐘。",c:"休息不是浪費，是充電。"},
+    {a:"🌿 把手放在胸口，感受心跳。吸氣4秒，吐氣6秒，做三次。",c:"允許自己今天就做到這裡。"},
+  ],
+  selfdoubt:[
+    {a:"🪞 大聲說三次：「我不需要完美，我只需要繼續。」",c:"懷疑自己的人，往往是最認真的人。"},
+    {a:"✨ 想一件上個月你做到的事，哪怕很小。你比你以為的更有能力。",c:"你已經走了很遠了。"},
+  ],
+  default:[
+    {a:"🌬️ 深呼吸三次，感受空氣進出的溫度。只是這樣，什麼都不用想。",c:"謝謝你願意說出來。"},
+    {a:"🪟 起身開一扇窗，感受外面的空氣。就算只有一分鐘也好。",c:"你已經做得夠多了。"},
+  ],
+};
+
+/* ═══════════════════════════════
+   YOGA POSES（5 分鐘）
+═══════════════════════════════ */
+const POSES = [
+  {
+    name:"腹式呼吸",
+    sec:60,
+    instruction:"找個舒服的姿勢坐下，雙手輕放在肚子上。\n吸氣時，感受肚子向外膨脹；吐氣時，感受它慢慢內收。\n不用刻意控制，就是感受這個起伏。"
+  },
+  {
+    name:"頸部側拉",
+    sec:60,
+    instruction:"站直或坐直，右手輕放在頭頂，讓頭緩緩向右傾。\n停留10秒，感受左側頸部的延伸。\n換邊重複，不要用力拉，讓重力自然帶動。"
+  },
+  {
+    name:"肩膀旋轉",
+    sec:60,
+    instruction:"雙手自然垂放，慢慢將肩膀向前、向上、向後畫圓。\n做5次後，換方向再做5次。\n注意下巴不要緊繃，嘴巴微微放鬆。"
+  },
+  {
+    name:"溫和前彎",
+    sec:60,
+    instruction:"站直，雙腳與肩同寬。\n慢慢吐氣，讓上半身自然向前垂落，雙手不用碰到地板。\n保持膝蓋微彎，讓背部和腿後側輕輕延伸。停留20秒。"
+  },
+  {
+    name:"大休息",
+    sec:90,
+    instruction:"躺下來，雙腳自然分開，手掌朝上放在身體兩側。\n閉上眼睛，感受身體的重量完全交給地板。\n什麼都不想，什麼都不做。就只是在這裡。"
+  },
+];
+
+/* ═══════════════════════════════
+   STATE
+═══════════════════════════════ */
+let currentCat = 'default';
+let currentQuote = null;
+let poseIndex = 0;
+let poseTimer = null;
+let poseSeconds = 0;
+
+/* ═══════════════════════════════
+   HELPERS
+═══════════════════════════════ */
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  el.style.animation='none'; el.offsetHeight; el.style.animation='';
+  document.getElementById('celebration').style.display = 'none';
+  if (id === 's-yoga') startYoga();
+}
+
+function selectTag(el, val) {
+  document.querySelectorAll('.qtag').forEach(t=>t.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('userInput').value = val;
+}
+
+function getCategory(t) {
+  if (/老闆|主管|上司|職場|工作|加班|開會|業績|KPI|deadline/.test(t)) return 'work';
+  if (/睡|失眠/.test(t)) return 'sleep';
+  if (/感情|愛|分手|另一半|伴侶|前任|暗戀/.test(t)) return 'love';
+  if (/迷茫|焦慮|方向|未來|不知道/.test(t)) return 'lost';
+  if (/累|疲|懶|不想|倦/.test(t)) return 'tired';
+  if (/不夠好|懷疑自己|沒用|比不上|廢|失敗|配不上/.test(t)) return 'selfdoubt';
+  return 'default';
+}
+
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function copyQuote(){
+  if(!currentQuote) return;
+  const txt = `「${currentQuote.zh}」\n— ${currentQuote.s}`;
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b = document.querySelector('.btn-copy');
+    b.textContent='已複製 ✓';
+    setTimeout(()=>{b.textContent='複製這句話';},2000);
+  });
+}
+
+/* ═══════════════════════════════
+   SUBMIT
+═══════════════════════════════ */
+function submit(){
+  const text = document.getElementById('userInput').value.trim();
+  if(!text) return;
+
+  currentCat = getCategory(text);
+  currentQuote = pick(QUOTES[currentCat] || QUOTES.default);
+
+  document.getElementById('userEcho').textContent = text;
+  document.getElementById('appResponse').textContent = getEmpathy(text, currentCat);
+  document.getElementById('qOriginal').textContent = currentQuote.o;
+  document.getElementById('qZh').textContent = '「' + currentQuote.zh + '」';
+  document.getElementById('qSource').textContent = '— ' + currentQuote.s;
+
+  document.getElementById('secondResponse').style.display = 'none';
+  document.getElementById('continueEcho').textContent = '';
+  const f = pick(FOLLOWUPS[currentCat] || FOLLOWUPS.default);
+  document.getElementById('actionText').textContent = f.a;
+  document.getElementById('actionClose').textContent = f.c;
+
+  document.getElementById('userInput').value = '';
+  document.querySelectorAll('.qtag').forEach(t=>t.classList.remove('sel'));
+
+  // 重置動畫狀態
+  const resp = document.getElementById('s-response');
+  resp.classList.add('focus-mode');
+  resp.classList.remove('quote-mode');
+  document.getElementById('userTurn').classList.remove('in');
+  document.querySelector('.app-bubble-wrap').classList.remove('in');
+  document.querySelectorAll('#s-response .blur-target').forEach(el => el.classList.remove('in'));
+  document.querySelector('.quote-section').classList.remove('show-card');
+  document.querySelectorAll('#s-response .later-target').forEach(el => el.classList.remove('in'));
+
+  go('s-response');
+  animateDialogue();
+}
+
+function animateDialogue() {
+  const resp    = document.getElementById('s-response');
+  const userTurn = document.getElementById('userTurn');
+  const appWrap  = document.querySelector('.app-bubble-wrap');
+  const quoteSection = document.querySelector('.quote-section');
+  const secondResponse = document.getElementById('secondResponse');
+  const laterTargets = document.querySelectorAll('#s-response .later-target');
+  const appReadTime = 4000;
+  const quoteIntroAt = 1100 + appReadTime;
+  const quoteStageAt = quoteIntroAt + 2000;
+
+  // 1. 用戶泡泡出現
+  setTimeout(() => { userTurn.classList.add('in'); }, 200);
+
+  // 2. 心緩泡泡出現
+  setTimeout(() => { appWrap.classList.add('in'); }, 1100);
+
+  // 3. 心緩回應停留 4 秒後，先只出現金句提示
+  setTimeout(() => {
+    resp.classList.remove('focus-mode');
+    quoteSection.classList.add('in');
+  }, quoteIntroAt);
+
+  // 4. 金句提示停 2 秒後，像新頁一樣滑到頂部，金句卡與小動作同時出現
+  setTimeout(() => {
+    resp.classList.add('quote-mode');
+    quoteSection.classList.add('show-card');
+    secondResponse.style.display = 'block';
+    secondResponse.classList.add('in');
+    laterTargets.forEach(el => el.classList.add('in'));
+    resp.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, quoteStageAt);
+}
+
+/* ═══════════════════════════════
+   YOGA
+═══════════════════════════════ */
+function startYoga(){
+  poseIndex = 0;
+  renderPose();
+}
+
+function renderPose(){
+  clearInterval(poseTimer);
+
+  if(poseIndex >= POSES.length){
+    // done
+    document.getElementById('poseCard').style.display = 'none';
+    document.getElementById('timerNum').textContent = '✓';
+    document.getElementById('timerNum').style.fontSize = '40px';
+    document.querySelector('.timer-sub').textContent = '完成';
+    document.getElementById('yogaNextBtn').style.display = 'none';
+    document.getElementById('yogaDoneNote').style.display = 'block';
+    setTimeout(() => {
+      document.getElementById('celebration').style.display = 'flex';
+    }, 450);
+    return;
+  }
+
+  const p = POSES[poseIndex];
+
+  // progress dots
+  const prog = document.getElementById('yogaProgress');
+  prog.innerHTML = POSES.map((_,i)=>
+    `<div class="progress-dot ${i<poseIndex?'done':i===poseIndex?'active':''}"></div>`
+  ).join('');
+
+  document.getElementById('poseName').textContent = p.name;
+  document.getElementById('poseDuration').textContent = `${p.sec} 秒`;
+  document.getElementById('poseInstruction').textContent = p.instruction;
+  document.getElementById('poseCard').style.display = 'block';
+  document.getElementById('yogaNextBtn').style.display = 'block';
+  document.getElementById('yogaDoneNote').style.display = 'none';
+  document.getElementById('timerNum').style.fontSize = '52px';
+
+  poseSeconds = p.sec;
+  document.getElementById('timerNum').textContent = poseSeconds;
+  document.getElementById('yogaNextBtn').textContent =
+    poseIndex < POSES.length-1 ? '下一個動作 →' : '完成 ✓';
+
+  poseTimer = setInterval(()=>{
+    poseSeconds--;
+    document.getElementById('timerNum').textContent = poseSeconds;
+    if(poseSeconds <= 0){
+      clearInterval(poseTimer);
+      if(poseIndex < POSES.length-1){
+        document.getElementById('yogaNextBtn').style.animation='none';
+        document.getElementById('yogaNextBtn').style.animation='';
+      }
+    }
+  }, 1000);
+}
+
+function nextPose(){
+  poseIndex++;
+  renderPose();
+}
+
+function closeCelebration(){
+  document.getElementById('celebration').style.display = 'none';
+  go('s-welcome');
+}
+</script>
+</body>
+</html>
